@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.applist.ui.theme.AppListTheme   // импорт темы (правильное имя)
+import com.example.applist.ui.theme.AppListTheme
 
 // Блок описания приложения с возможностью "Читать далее".
 @Composable
