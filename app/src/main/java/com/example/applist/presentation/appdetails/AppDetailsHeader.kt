@@ -22,11 +22,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.applist.R
 import com.example.applist.domain.appdetails.AppDetails
 import com.example.applist.domain.appdetails.Category
 import kotlin.math.roundToInt
 import com.example.applist.ui.theme.AppListTheme
+import com.example.applist.R
+
 
 // Заголовок экрана деталей.
 @Composable

@@ -23,7 +23,8 @@ import com.example.applist.ui.theme.AppListTheme
 @Composable
 fun AppListItem(
     app: App,
-    onItemClick: (App) -> Unit
+    onItemClick: (App) -> Unit,
+    onIconClick: (App) -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -31,45 +32,36 @@ fun AppListItem(
             .clickable { onItemClick(app) }
             .padding(horizontal = 16.dp, vertical = 6.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Иконка — отдельно кликабельная
             Icon(
                 painter = painterResource(id = app.iconResId),
-                contentDescription = null,
-                modifier = Modifier.size(64.dp)
+                contentDescription = "Иконка приложения ${app.name}",
+                modifier = Modifier
+                    .size(64.dp)
+                    .clickable { onIconClick(app) }
             )
-
-            Spacer(modifier = Modifier.width(20.dp))
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
+            Spacer(Modifier.width(20.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = app.name,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
                     lineHeight = 24.sp
                 )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = app.description,
                     fontSize = 15.sp,
                     lineHeight = 20.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = app.category,
                     fontSize = 14.sp,
@@ -86,6 +78,10 @@ fun AppListItem(
 @Composable
 fun AppListItemPreview() {
     AppListTheme {
-        AppListItem(app = DataSource.appList[0], onItemClick = {})
+        AppListItem(
+            app = DataSource.appList[0],
+            onItemClick = {},
+            onIconClick = {}
+        )
     }
 }

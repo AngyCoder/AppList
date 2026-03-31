@@ -1,7 +1,6 @@
 package com.example.applist.data
 
 import com.example.applist.R
-
 // Объект-источник данных (хардкод).
 object DataSource {
     val appList = listOf(

@@ -4,6 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -17,6 +20,7 @@ import com.example.applist.ui.navigation.APP_LIST_ROUTE
 import com.example.applist.ui.navigation.appDetailsRoute
 import com.example.applist.ui.screens.AppListScreen
 import com.example.applist.ui.theme.AppListTheme
+import com.example.applist.R
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,35 +28,42 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AppListTheme {
-                val navController = rememberNavController()
+                AppNavigation()
+            }
+        }
+    }
+}
 
-                NavHost(
-                    navController = navController,
-                    startDestination = APP_LIST_ROUTE
-                ) {
-                    composable(route = APP_LIST_ROUTE) {
-                        AppListScreen(
-                            apps = DataSource.appList,
-                            onAppClick = { app ->
-                                val appDetails = createAppDetails(app)
-                                navController.navigate(appDetailsRoute(app.id))
-                            }
-                        )
-                    }
+@Composable
+fun AppNavigation() {
+    val navController = rememberNavController()
 
-                    composable(route = APP_DETAILS_ROUTE) { backStackEntry ->
-                        val appId = backStackEntry.arguments?.getString("appId")?.toIntOrNull()
-                        val app = DataSource.appList.find { it.id == appId }
-
-                        if (app != null) {
-                            val appDetails = createAppDetails(app)
-                            AppDetailsScreen(
-                                appDetails = appDetails,
-                                onBackClick = { navController.popBackStack() }
-                            )
-                        }
-                    }
+    NavHost(
+        navController = navController,
+        startDestination = APP_LIST_ROUTE
+    ) {
+        composable(route = APP_LIST_ROUTE) {
+            // Передаем onAppClick для навигации
+            AppListScreen(
+                onAppClick = { app ->
+                    // Создаем полные детали приложения
+                    val appDetails = createAppDetails(app)
+                    // Переходим на экран деталей
+                    navController.navigate(appDetailsRoute(app.id))
                 }
+            )
+        }
+
+        composable(route = APP_DETAILS_ROUTE) { backStackEntry ->
+            val appId = backStackEntry.arguments?.getString("appId")?.toIntOrNull()
+            val app = DataSource.appList.find { it.id == appId }
+
+            if (app != null) {
+                val appDetails = createAppDetails(app)
+                AppDetailsScreen(
+                    appDetails = appDetails,
+                    onBackClick = { navController.popBackStack() }
+                )
             }
         }
     }
@@ -75,8 +86,6 @@ private fun createAppDetails(app: App): AppDetails {
             "Финансы" -> Category.FINANCE
             "Инструменты" -> Category.UTILITIES
             "Транспорт" -> Category.MAPS
-            "Социальные сети" -> Category.SOCIAL
-            "Магазин приложений" -> Category.APP
             else -> Category.APP
         },
         ageRating = when (app.id) {
