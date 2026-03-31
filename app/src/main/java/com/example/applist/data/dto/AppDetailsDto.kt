@@ -1,13 +1,13 @@
-package com.example.applist.domain.appdetails
+package com.example.applist.data.dto
 
 import androidx.annotation.DrawableRes
 
-// Модель данных приложения для экрана деталей.
-data class AppDetails(
+// DTO модель для данных с бэкенда (эмуляция)
+data class AppDetailsDto(
     val id: String,
     val name: String,
     val developer: String,
-    val category: Category,
+    val category: String,
     val ageRating: Int,
     val size: Float,
     @DrawableRes val iconResId: Int,

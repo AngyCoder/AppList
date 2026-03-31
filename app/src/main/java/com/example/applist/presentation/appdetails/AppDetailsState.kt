@@ -1,7 +1,7 @@
 package com.example.applist.presentation.appdetails
 
 import androidx.compose.runtime.Immutable
-import com.example.applist.domain.appdetails.AppDetails
+import com.example.applist.domain.model.AppDetails
 
 // Состояния экрана деталей.
 @Immutable

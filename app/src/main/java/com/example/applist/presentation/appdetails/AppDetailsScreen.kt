@@ -1,118 +1,122 @@
 package com.example.applist.presentation.appdetails
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.applist.domain.appdetails.AppDetails
-import com.example.applist.domain.appdetails.Category
-import com.example.applist.ui.theme.AppListTheme
-import com.example.applist.R
-
-
-// Главный экран деталей приложения.
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.SharedFlow
 
 @Composable
 fun AppDetailsScreen(
-    appDetails: AppDetails,
-    onBackClick: () -> Unit
+    viewModel: AppDetailsViewModel,
+    onBackClick: () -> Unit,
+    appId: Int
 ) {
-    var descriptionCollapsed by remember { mutableStateOf(true) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Загружаем данные при первом появлении экрана
+    LaunchedEffect(appId) {
+        viewModel.loadAppDetails(appId)
+    }
+
+    HandleEvents(
+        events = viewModel.events,
+        snackbarHostState = snackbarHostState
+    )
 
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-        ) {
-            Toolbar(
-                onBackClick = onBackClick,
-                onShareClick = {}
-            )
+        when (val currentState = state) {
+            is AppDetailsState.Loading -> {
+                AppDetailsLoading(
+                    modifier = Modifier.padding(paddingValues),
+                    message = "Загрузка информации о приложении..."
+                )
+            }
 
-            AppDetailsHeader(
-                appDetails = appDetails,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
+            is AppDetailsState.Error -> {
+                AppDetailsError(
+                    onRefreshClick = { viewModel.onRetry() },
+                    modifier = Modifier.padding(paddingValues)
+                )
+            }
 
-            InstallButton(
-                onClick = {},
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            )
-
-            ScreenshotsList(
-                screenshotResIds = appDetails.screenshotResIds,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp)
-            )
-
-            AppDescription(
-                description = appDetails.description,
-                collapsed = descriptionCollapsed,
-                onReadMoreClick = { descriptionCollapsed = !descriptionCollapsed },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            )
-
-            androidx.compose.material3.HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-
-            Developer(
-                name = appDetails.developer,
-                onClick = {},
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp)
-            )
+            is AppDetailsState.Content -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Toolbar(
+                        onBackClick = onBackClick,
+                        onShareClick = { viewModel.onShareClick() }
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    AppDetailsHeader(
+                        appDetails = currentState.appDetails,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    InstallButton(
+                        onClick = { viewModel.onInstallClick() },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    ScreenshotsList(
+                        screenshotResIds = currentState.appDetails.screenshotResIds,
+                        contentPadding = PaddingValues(horizontal = 16.dp)
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    AppDescription(
+                        description = currentState.appDetails.description,
+                        collapsed = currentState.descriptionCollapsed,
+                        onReadMoreClick = { viewModel.toggleDescription() },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Developer(
+                        name = currentState.appDetails.developer,
+                        onClick = { viewModel.onDeveloperClick() },
+                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp)
+                    )
+                }
+            }
         }
     }
 }
 
-@Preview
 @Composable
-fun AppDetailsScreenPreview() {
-    val appDetails = AppDetails(
-        id = "1",
-        name = "СберБанк Онлайн",
-        developer = "Сбер",
-        category = Category.FINANCE,
-        ageRating = 18,
-        size = 145.8f,
-        iconResId = R.drawable.ic_launcher_foreground,
-        screenshotResIds = listOf(
-            R.drawable.ic_launcher_foreground,
-            R.drawable.ic_launcher_foreground
-        ),
-        description = "Мобильный банк"
-    )
-    AppListTheme {
-        AppDetailsScreen(
-            appDetails = appDetails,
-            onBackClick = {}
-        )
+private fun HandleEvents(
+    events: SharedFlow<AppDetailsEvent>,
+    snackbarHostState: SnackbarHostState
+) {
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        events.collect { event ->
+            when (event) {
+                is AppDetailsEvent.ShowSnackbar -> {
+                    snackbarHostState.showSnackbar(event.message)
+                }
+                is AppDetailsEvent.ShowSnackbarRes -> {
+                    snackbarHostState.showSnackbar(context.getString(event.messageResId))
+                }
+            }
+        }
     }
 }

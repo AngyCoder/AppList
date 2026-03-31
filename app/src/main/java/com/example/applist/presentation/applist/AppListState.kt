@@ -1,7 +1,7 @@
 package com.example.applist.presentation.applist
 
 import androidx.compose.runtime.Immutable
-import com.example.applist.data.App
+import com.example.applist.domain.model.App
 
 // Состояние экрана списка приложений.
 @Immutable

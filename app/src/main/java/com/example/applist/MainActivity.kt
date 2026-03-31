@@ -5,24 +5,41 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.applist.data.App
-import com.example.applist.data.DataSource
-import com.example.applist.domain.appdetails.AppDetails
-import com.example.applist.domain.appdetails.Category
+import com.example.applist.data.api.AppApi
+import com.example.applist.data.mapper.AppDetailsMapper
+import com.example.applist.data.mapper.CategoryMapper
+import com.example.applist.data.repository.AppListRepositoryImpl
+import com.example.applist.data.repository.AppRepositoryImpl
+import com.example.applist.domain.model.App
+import com.example.applist.domain.repository.AppListRepository
+import com.example.applist.domain.repository.AppRepository
+import com.example.applist.domain.usecase.GetAppDetailsUseCase
 import com.example.applist.presentation.appdetails.AppDetailsScreen
+import com.example.applist.presentation.appdetails.AppDetailsViewModel
+import com.example.applist.presentation.appdetails.AppDetailsViewModelFactory
+import com.example.applist.presentation.applist.AppListViewModel
+import com.example.applist.presentation.applist.AppListViewModelFactory
 import com.example.applist.ui.navigation.APP_DETAILS_ROUTE
 import com.example.applist.ui.navigation.APP_LIST_ROUTE
 import com.example.applist.ui.navigation.appDetailsRoute
 import com.example.applist.ui.screens.AppListScreen
 import com.example.applist.ui.theme.AppListTheme
-import com.example.applist.R
 
 class MainActivity : ComponentActivity() {
+
+    // Создание зависимостей (в реальном проекте используется DI)
+
+    private val categoryMapper = CategoryMapper()
+    private val appDetailsMapper = AppDetailsMapper(categoryMapper)
+    private val appApi = AppApi()
+    private val appRepository: AppRepository = AppRepositoryImpl(appApi, appDetailsMapper)
+    private val getAppDetailsUseCase = GetAppDetailsUseCase(appRepository)
+    private val appListRepository: AppListRepository = AppListRepositoryImpl()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -32,110 +49,44 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-}
 
-@Composable
-fun AppNavigation() {
-    val navController = rememberNavController()
+    @Composable
+    fun AppNavigation() {
+        val navController = rememberNavController()
 
-    NavHost(
-        navController = navController,
-        startDestination = APP_LIST_ROUTE
-    ) {
-        composable(route = APP_LIST_ROUTE) {
-            // Передаем onAppClick для навигации
-            AppListScreen(
-                onAppClick = { app ->
-                    // Создаем полные детали приложения
-                    val appDetails = createAppDetails(app)
-                    // Переходим на экран деталей
-                    navController.navigate(appDetailsRoute(app.id))
-                }
-            )
-        }
-
-        composable(route = APP_DETAILS_ROUTE) { backStackEntry ->
-            val appId = backStackEntry.arguments?.getString("appId")?.toIntOrNull()
-            val app = DataSource.appList.find { it.id == appId }
-
-            if (app != null) {
-                val appDetails = createAppDetails(app)
-                AppDetailsScreen(
-                    appDetails = appDetails,
-                    onBackClick = { navController.popBackStack() }
+        NavHost(
+            navController = navController,
+            startDestination = APP_LIST_ROUTE
+        ) {
+            composable(route = APP_LIST_ROUTE) {
+                // Создаем ViewModel с передачей репозитория
+                val viewModel: AppListViewModel = viewModel(
+                    factory = AppListViewModelFactory(appListRepository)
                 )
+
+                AppListScreen(
+                    viewModel = viewModel,
+                    onAppClick = { app ->
+                        navController.navigate(appDetailsRoute(app.id))
+                    }
+                )
+            }
+
+            composable(route = APP_DETAILS_ROUTE) { backStackEntry ->
+                val appId = backStackEntry.arguments?.getString("appId")?.toIntOrNull()
+
+                if (appId != null) {
+                    val viewModel: AppDetailsViewModel = viewModel(
+                        factory = AppDetailsViewModelFactory(getAppDetailsUseCase)
+                    )
+
+                    AppDetailsScreen(
+                        viewModel = viewModel,
+                        onBackClick = { navController.popBackStack() },
+                        appId = appId
+                    )
+                }
             }
         }
     }
-}
-
-private fun createAppDetails(app: App): AppDetails {
-    return AppDetails(
-        id = app.id.toString(),
-        name = app.name,
-        developer = when (app.id) {
-            1 -> "Сбер"
-            2 -> "Яндекс"
-            3 -> "Mail.ru Group"
-            4 -> "Яндекс"
-            5 -> "МТС"
-            6 -> "Яндекс"
-            else -> "Разработчик"
-        },
-        category = when (app.category) {
-            "Финансы" -> Category.FINANCE
-            "Инструменты" -> Category.UTILITIES
-            "Транспорт" -> Category.MAPS
-            else -> Category.APP
-        },
-        ageRating = when (app.id) {
-            1 -> 18
-            2 -> 12
-            3 -> 12
-            4 -> 6
-            5 -> 12
-            6 -> 12
-            else -> 12
-        },
-        size = when (app.id) {
-            1 -> 145.8f
-            2 -> 89.3f
-            3 -> 112.5f
-            4 -> 156.2f
-            5 -> 98.7f
-            6 -> 67.4f
-            else -> 100f
-        },
-        iconResId = app.iconResId,
-        screenshotResIds = when (app.id) {
-            1 -> listOf(
-                R.drawable.sber_screenshot_1,
-                R.drawable.sber_screenshot_2,
-                R.drawable.sber_screenshot_3
-            )
-            2 -> listOf(
-                R.drawable.browser_screenshot_1,
-                R.drawable.browser_screenshot_2
-            )
-            3 -> listOf(
-                R.drawable.mail_screenshot_1,
-                R.drawable.mail_screenshot_2
-            )
-            4 -> listOf(
-                R.drawable.navigator_screenshot_1,
-                R.drawable.navigator_screenshot_2,
-                R.drawable.navigator_screenshot_3
-            )
-            5 -> listOf(
-                R.drawable.mts_screenshot_1,
-                R.drawable.mts_screenshot_2
-            )
-            6 -> listOf(
-                R.drawable.yandex_screenshot_1,
-                R.drawable.yandex_screenshot_2
-            )
-            else -> listOf()
-        },
-        description = app.description
-    )
 }
