@@ -15,8 +15,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.applist.data.App
-import com.example.applist.data.DataSource
+import com.example.applist.R
+import com.example.applist.domain.model.App
 import com.example.applist.ui.theme.AppListTheme
 
 // Компонент одной карточки приложения в списке.
@@ -46,7 +46,7 @@ fun AppListItem(
                     .size(64.dp)
                     .clickable { onIconClick(app) }
             )
-            Spacer(Modifier.width(20.dp))
+            Spacer(modifier = Modifier.width(20.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = app.name,
@@ -54,14 +54,14 @@ fun AppListItem(
                     fontSize = 18.sp,
                     lineHeight = 24.sp
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = app.description,
                     fontSize = 15.sp,
                     lineHeight = 20.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = app.category,
                     fontSize = 14.sp,
@@ -74,12 +74,21 @@ fun AppListItem(
     }
 }
 
+// Тестовые данные для превью
+private val previewApp = App(
+    id = 1,
+    name = "СберБанк Онлайн – с Салютом",
+    description = "Больше чем банк",
+    category = "Финансы",
+    iconResId = R.drawable.ic_sberbank
+)
+
 @Preview(showBackground = true)
 @Composable
 fun AppListItemPreview() {
     AppListTheme {
         AppListItem(
-            app = DataSource.appList[0],
+            app = previewApp,
             onItemClick = {},
             onIconClick = {}
         )

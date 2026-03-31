@@ -1,8 +1,8 @@
-package com.example.applist.data
+package com.example.applist.domain.model
 
 import androidx.annotation.DrawableRes
 
-// Модель данных для одного приложения в списке.
+// Доменная модель приложения для списка
 data class App(
     val id: Int,
     val name: String,
