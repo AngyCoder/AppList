@@ -15,16 +15,10 @@ import kotlinx.coroutines.flow.SharedFlow
 @Composable
 fun AppDetailsScreen(
     viewModel: AppDetailsViewModel,
-    onBackClick: () -> Unit,
-    appId: Int
+    onBackClick: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-
-    // Загружаем данные при первом появлении экрана
-    LaunchedEffect(appId) {
-        viewModel.loadAppDetails(appId)
-    }
 
     HandleEvents(
         events = viewModel.events,

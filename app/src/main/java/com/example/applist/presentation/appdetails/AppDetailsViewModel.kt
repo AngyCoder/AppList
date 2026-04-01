@@ -1,8 +1,10 @@
 package com.example.applist.presentation.appdetails
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.applist.domain.usecase.GetAppDetailsUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -11,9 +13,13 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class AppDetailsViewModel(
-    private val getAppDetailsUseCase: GetAppDetailsUseCase
+// ViewModel для экрана деталей приложения
+@HiltViewModel
+class AppDetailsViewModel @Inject constructor(
+    private val getAppDetailsUseCase: GetAppDetailsUseCase,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<AppDetailsState>(AppDetailsState.Loading)
@@ -23,21 +29,23 @@ class AppDetailsViewModel(
     val events: SharedFlow<AppDetailsEvent> = _events.asSharedFlow()
 
     private var descriptionCollapsed = true
-    private var currentAppId: Int? = null
 
-    fun loadAppDetails(appId: Int) {
-        // Если загружаем тот же самый appId, не делаем повторную загрузку
-        if (currentAppId == appId && _state.value is AppDetailsState.Content) {
-            return
-        }
+    // Получение appId из навигации
+    private val appId: Int?
+        get() = savedStateHandle.get<String>("appId")?.toIntOrNull()
 
-        currentAppId = appId
+    init {
+        loadAppDetails()
+    }
+
+    fun loadAppDetails() {
+        val id = appId ?: return
 
         viewModelScope.launch {
             _state.update { AppDetailsState.Loading }
 
             val result = runCatching {
-                getAppDetailsUseCase(appId)
+                getAppDetailsUseCase(id)
             }
 
             result
@@ -79,7 +87,7 @@ class AppDetailsViewModel(
     }
 
     fun onRetry() {
-        currentAppId?.let { loadAppDetails(it) }
+        loadAppDetails()
     }
 
     private fun sendEvent(event: AppDetailsEvent) {
