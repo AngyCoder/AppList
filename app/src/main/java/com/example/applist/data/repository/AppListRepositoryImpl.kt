@@ -3,9 +3,12 @@ package com.example.applist.data.repository
 import com.example.applist.R
 import com.example.applist.domain.model.App
 import com.example.applist.domain.repository.AppListRepository
+import javax.inject.Inject
+import javax.inject.Singleton
 
 // Реализация репозитория для списка приложений
-class AppListRepositoryImpl : AppListRepository {
+@Singleton
+class AppListRepositoryImpl @Inject constructor() : AppListRepository {
 
     override suspend fun getApps(): List<App> {
         // Эмулируем задержку

@@ -5,40 +5,22 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.applist.data.api.AppApi
-import com.example.applist.data.mapper.AppDetailsMapper
-import com.example.applist.data.mapper.CategoryMapper
-import com.example.applist.data.repository.AppListRepositoryImpl
-import com.example.applist.data.repository.AppRepositoryImpl
-import com.example.applist.domain.model.App
-import com.example.applist.domain.repository.AppListRepository
-import com.example.applist.domain.repository.AppRepository
-import com.example.applist.domain.usecase.GetAppDetailsUseCase
 import com.example.applist.presentation.appdetails.AppDetailsScreen
 import com.example.applist.presentation.appdetails.AppDetailsViewModel
-import com.example.applist.presentation.appdetails.AppDetailsViewModelFactory
 import com.example.applist.presentation.applist.AppListViewModel
-import com.example.applist.presentation.applist.AppListViewModelFactory
 import com.example.applist.ui.navigation.APP_DETAILS_ROUTE
 import com.example.applist.ui.navigation.APP_LIST_ROUTE
 import com.example.applist.ui.navigation.appDetailsRoute
 import com.example.applist.ui.screens.AppListScreen
 import com.example.applist.ui.theme.AppListTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
-    // Создание зависимостей (в реальном проекте используется DI)
-
-    private val categoryMapper = CategoryMapper()
-    private val appDetailsMapper = AppDetailsMapper(categoryMapper)
-    private val appApi = AppApi()
-    private val appRepository: AppRepository = AppRepositoryImpl(appApi, appDetailsMapper)
-    private val getAppDetailsUseCase = GetAppDetailsUseCase(appRepository)
-    private val appListRepository: AppListRepository = AppListRepositoryImpl()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,10 +41,8 @@ class MainActivity : ComponentActivity() {
             startDestination = APP_LIST_ROUTE
         ) {
             composable(route = APP_LIST_ROUTE) {
-                // Создаем ViewModel с передачей репозитория
-                val viewModel: AppListViewModel = viewModel(
-                    factory = AppListViewModelFactory(appListRepository)
-                )
+                // Hilt автоматически создаст ViewModel с зависимостями
+                val viewModel: AppListViewModel = hiltViewModel()
 
                 AppListScreen(
                     viewModel = viewModel,
@@ -73,19 +53,13 @@ class MainActivity : ComponentActivity() {
             }
 
             composable(route = APP_DETAILS_ROUTE) { backStackEntry ->
-                val appId = backStackEntry.arguments?.getString("appId")?.toIntOrNull()
+                // Hilt автоматически создаст ViewModel с SavedStateHandle
+                val viewModel: AppDetailsViewModel = hiltViewModel()
 
-                if (appId != null) {
-                    val viewModel: AppDetailsViewModel = viewModel(
-                        factory = AppDetailsViewModelFactory(getAppDetailsUseCase)
-                    )
-
-                    AppDetailsScreen(
-                        viewModel = viewModel,
-                        onBackClick = { navController.popBackStack() },
-                        appId = appId
-                    )
-                }
+                AppDetailsScreen(
+                    viewModel = viewModel,
+                    onBackClick = { navController.popBackStack() }
+                )
             }
         }
     }

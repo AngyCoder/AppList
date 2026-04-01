@@ -4,18 +4,20 @@ import com.example.applist.data.api.AppApi
 import com.example.applist.data.mapper.AppDetailsMapper
 import com.example.applist.domain.model.AppDetails
 import com.example.applist.domain.repository.AppRepository
+import javax.inject.Inject
+import javax.inject.Singleton
 
-// Реализация репозитория
-class AppRepositoryImpl(
+// Реализация репозитория для деталей приложения
+@Singleton
+class AppRepositoryImpl @Inject constructor(
     private val api: AppApi,
     private val mapper: AppDetailsMapper
 ) : AppRepository {
 
     override suspend fun getAppDetails(appId: Int): AppDetails {
-        // 1. Получаем DTO из API
+        // Получаем DTO из API
         val dto = api.getAppDetails(appId)
-
-        // 2. Конвертируем DTO в доменную модель через маппер
+        // Конвертируем DTO в доменную модель через маппер
         return mapper.map(dto)
     }
 }

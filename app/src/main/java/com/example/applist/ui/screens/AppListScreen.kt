@@ -1,6 +1,5 @@
 package com.example.applist.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,8 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.applist.R
 import com.example.applist.domain.model.App
 import com.example.applist.presentation.applist.AppListEvent
@@ -27,20 +26,15 @@ import com.example.applist.presentation.applist.AppListViewModel
 import com.example.applist.ui.components.AppListItem
 import kotlinx.coroutines.flow.SharedFlow
 
-// Экран со списком приложений (главный экран).
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppListScreen(
-    viewModel: AppListViewModel = viewModel(),
+    viewModel: AppListViewModel,
     onAppClick: (App) -> Unit
 ) {
-    // Наблюдаем за состоянием с учетом жизненного цикла
     val state by viewModel.state.collectAsStateWithLifecycle()
-
-    // Состояние для Snackbar
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Обработка событий
     HandleEvents(
         events = viewModel.events,
         snackbarHostState = snackbarHostState
@@ -58,13 +52,12 @@ fun AppListScreen(
                     )
                 },
                 navigationIcon = {
-                    // Логотип как кнопка с обработчиком
                     IconButton(
                         onClick = { viewModel.onLogoClick() }
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_logo),
-                            contentDescription = "Логотип AppList",
+                            contentDescription = "Логотип Applist",
                             modifier = Modifier.size(32.dp)
                         )
                     }
@@ -85,7 +78,6 @@ fun AppListScreen(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { paddingValues ->
-        // Отображаем UI в зависимости от состояния
         when (val currentState = state) {
             is AppListState.Loading -> {
                 Box(
@@ -148,7 +140,6 @@ fun AppListScreen(
     }
 }
 
-// Обработчик событий из ViewModel.
 @Composable
 private fun HandleEvents(
     events: SharedFlow<AppListEvent>,
@@ -156,17 +147,13 @@ private fun HandleEvents(
 ) {
     val context = LocalContext.current
 
-    // LaunchedEffect с Unit — выполняется один раз при композиции
     LaunchedEffect(Unit) {
-        // Подписываемся на поток событий
         events.collect { event ->
             when (event) {
                 is AppListEvent.ShowSnackbar -> {
-                    // Показываем Snackbar
                     snackbarHostState.showSnackbar(event.message)
                 }
                 is AppListEvent.ShowSnackbarRes -> {
-                    // Показываем Snackbar из ресурсов
                     snackbarHostState.showSnackbar(context.getString(event.messageResId))
                 }
             }
