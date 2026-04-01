@@ -1,34 +1,33 @@
 package com.example.applist.data.mapper
 
 import com.example.applist.domain.model.Category
+import javax.inject.Inject
+import javax.inject.Singleton
 
-// Маппер для преобразования строковой категории из DTO в доменную enum Category
-class CategoryMapper {
+@Singleton
+class CategoryMapper @Inject constructor() {
 
-    // Преобразует строку из DTO в enum Category
     fun map(categoryStr: String): Category {
         return when (categoryStr) {
-            "APP" -> Category.APP
-            "GAME" -> Category.GAME
-            "PRODUCTIVITY" -> Category.PRODUCTIVITY
-            "SOCIAL" -> Category.SOCIAL
-            "EDUCATION" -> Category.EDUCATION
-            "ENTERTAINMENT" -> Category.ENTERTAINMENT
-            "MUSIC" -> Category.MUSIC
-            "VIDEO" -> Category.VIDEO
-            "PHOTOGRAPHY" -> Category.PHOTOGRAPHY
-            "HEALTH" -> Category.HEALTH
-            "SPORTS" -> Category.SPORTS
-            "NEWS" -> Category.NEWS
-            "BOOKS" -> Category.BOOKS
-            "BUSINESS" -> Category.BUSINESS
-            "FINANCE" -> Category.FINANCE
-            "TRAVEL" -> Category.TRAVEL
-            "MAPS" -> Category.MAPS
-            "FOOD" -> Category.FOOD
-            "SHOPPING" -> Category.SHOPPING
-            "UTILITIES" -> Category.UTILITIES
-            else -> throw IllegalArgumentException("Unknown category: $categoryStr")
+            "Производительность" -> Category.PRODUCTIVITY
+            "Здоровье и фитнес" -> Category.HEALTH
+            "Фото и видео" -> Category.PHOTOGRAPHY
+            "Еда и напитки" -> Category.FOOD
+            "Образование" -> Category.EDUCATION
+            "Образ жизни" -> Category.LIFESTYLE
+            "Шопинг" -> Category.SHOPPING
+            "Новости" -> Category.NEWS
+            "Музыка" -> Category.MUSIC
+            "Игры" -> Category.GAME
+            "Финансы" -> Category.FINANCE
+            "Утилиты" -> Category.UTILITIES
+            "Навигация" -> Category.MAPS
+            "Общение" -> Category.SOCIAL
+            "Бизнес" -> Category.BUSINESS
+            "Погода" -> Category.WEATHER
+            "Развлечения" -> Category.ENTERTAINMENT
+            "Книги и справочники" -> Category.BOOKS
+            else -> Category.APP
         }
     }
 }

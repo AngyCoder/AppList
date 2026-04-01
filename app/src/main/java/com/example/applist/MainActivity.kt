@@ -9,6 +9,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.applist.domain.model.App
 import com.example.applist.presentation.appdetails.AppDetailsScreen
 import com.example.applist.presentation.appdetails.AppDetailsViewModel
 import com.example.applist.presentation.applist.AppListViewModel
@@ -41,9 +42,7 @@ class MainActivity : ComponentActivity() {
             startDestination = APP_LIST_ROUTE
         ) {
             composable(route = APP_LIST_ROUTE) {
-                // Hilt автоматически создаст ViewModel с зависимостями
                 val viewModel: AppListViewModel = hiltViewModel()
-
                 AppListScreen(
                     viewModel = viewModel,
                     onAppClick = { app ->
@@ -53,12 +52,13 @@ class MainActivity : ComponentActivity() {
             }
 
             composable(route = APP_DETAILS_ROUTE) { backStackEntry ->
-                // Hilt автоматически создаст ViewModel с SavedStateHandle
+                val appId = backStackEntry.arguments?.getString("appId") ?: return@composable
                 val viewModel: AppDetailsViewModel = hiltViewModel()
-
+                // Передаем appId в экран
                 AppDetailsScreen(
                     viewModel = viewModel,
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
+                    appId = appId
                 )
             }
         }

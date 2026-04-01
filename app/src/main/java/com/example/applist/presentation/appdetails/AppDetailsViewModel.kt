@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-// ViewModel для экрана деталей приложения
 @HiltViewModel
 class AppDetailsViewModel @Inject constructor(
     private val getAppDetailsUseCase: GetAppDetailsUseCase,
@@ -30,16 +29,20 @@ class AppDetailsViewModel @Inject constructor(
 
     private var descriptionCollapsed = true
 
-    // Получение appId из навигации
-    private val appId: Int?
-        get() = savedStateHandle.get<String>("appId")?.toIntOrNull()
+    private val appId: String?
+        get() = savedStateHandle.get<String>("appId")
 
     init {
         loadAppDetails()
     }
 
     fun loadAppDetails() {
-        val id = appId ?: return
+        val id = appId
+        if (id == null) {
+            _state.update { AppDetailsState.Error }
+            sendEvent(AppDetailsEvent.ShowSnackbar("Ошибка: ID приложения не передан"))
+            return
+        }
 
         viewModelScope.launch {
             _state.update { AppDetailsState.Loading }

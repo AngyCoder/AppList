@@ -2,22 +2,15 @@ package com.example.applist.domain.model
 
 import androidx.annotation.DrawableRes
 
-// Доменная модель деталей приложения.
+// Доменная модель деталей приложения
 data class AppDetails(
     val id: String,
     val name: String,
-    val developer: String,
+    val description: String,
     val category: Category,
+    val developer: String,
     val ageRating: Int,
     val size: Float,
-    @DrawableRes val iconResId: Int,
-    @DrawableRes val screenshotResIds: List<Int>,
-    val description: String
+    val iconUrl: String,  // вместо iconResId используем URL
+    @DrawableRes val screenshotResIds: List<Int> = emptyList()  // пока заглушка
 )
-
-// Категории приложений (доменная модель).
-enum class Category {
-    APP, GAME, PRODUCTIVITY, SOCIAL, EDUCATION, ENTERTAINMENT,
-    MUSIC, VIDEO, PHOTOGRAPHY, HEALTH, SPORTS, NEWS, BOOKS,
-    BUSINESS, FINANCE, TRAVEL, MAPS, FOOD, SHOPPING, UTILITIES
-}

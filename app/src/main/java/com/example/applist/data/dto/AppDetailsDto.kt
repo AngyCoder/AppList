@@ -1,16 +1,21 @@
 package com.example.applist.data.dto
 
-import androidx.annotation.DrawableRes
+import com.google.gson.annotations.SerializedName
 
-// DTO модель для данных с бэкенда (эмуляция)
+// DTO для деталей приложения из API
 data class AppDetailsDto(
+    @SerializedName("id")
     val id: String,
+
+    @SerializedName("name")
     val name: String,
-    val developer: String,
+
+    @SerializedName("description")
+    val description: String,
+
+    @SerializedName("category")
     val category: String,
-    val ageRating: Int,
-    val size: Float,
-    @DrawableRes val iconResId: Int,
-    @DrawableRes val screenshotResIds: List<Int>,
-    val description: String
+
+    @SerializedName("iconUrl")
+    val iconUrl: String
 )
