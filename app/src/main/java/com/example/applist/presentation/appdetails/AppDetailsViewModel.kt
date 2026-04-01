@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -47,22 +48,18 @@ class AppDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { AppDetailsState.Loading }
 
-            val result = runCatching {
-                getAppDetailsUseCase(id)
-            }
-
-            result
-                .onSuccess { appDetails ->
+            getAppDetailsUseCase(id)
+                .catch { error ->
+                    _state.update { AppDetailsState.Error }
+                    sendEvent(AppDetailsEvent.ShowSnackbar(error.message ?: "Ошибка загрузки"))
+                }
+                .collect { appDetails ->
                     _state.update {
                         AppDetailsState.Content(
                             appDetails = appDetails,
                             descriptionCollapsed = descriptionCollapsed
                         )
                     }
-                }
-                .onFailure { error ->
-                    _state.update { AppDetailsState.Error }
-                    sendEvent(AppDetailsEvent.ShowSnackbar(error.message ?: "Ошибка загрузки"))
                 }
         }
     }
