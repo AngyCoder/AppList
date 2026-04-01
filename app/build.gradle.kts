@@ -69,4 +69,11 @@ dependencies {
     implementation(libs.okhttp.logging.interceptor)
     implementation(libs.gson)
     implementation("io.coil-kt:coil-compose:2.6.0")
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
+    implementation(libs.room.ktx)
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }

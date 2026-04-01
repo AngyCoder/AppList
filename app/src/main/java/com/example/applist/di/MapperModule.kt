@@ -1,5 +1,6 @@
 package com.example.applist.di
 
+import com.example.applist.data.mapper.AppDetailsEntityMapper
 import com.example.applist.data.mapper.AppDetailsMapper
 import com.example.applist.data.mapper.CatalogItemMapper
 import com.example.applist.data.mapper.CategoryMapper
@@ -28,8 +29,14 @@ object MapperModule {
     @Provides
     @Singleton
     fun provideAppDetailsMapper(
-        categoryMapper: CategoryMapper
+        categoryMapper: CategoryMapper  // ← добавляем зависимость
     ): AppDetailsMapper {
         return AppDetailsMapper(categoryMapper)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAppDetailsEntityMapper(): AppDetailsEntityMapper {
+        return AppDetailsEntityMapper()
     }
 }
