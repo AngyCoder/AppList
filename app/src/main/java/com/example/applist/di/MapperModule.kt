@@ -1,6 +1,7 @@
 package com.example.applist.di
 
 import com.example.applist.data.mapper.AppDetailsMapper
+import com.example.applist.data.mapper.CatalogItemMapper
 import com.example.applist.data.mapper.CategoryMapper
 import dagger.Module
 import dagger.Provides
@@ -16,6 +17,12 @@ object MapperModule {
     @Singleton
     fun provideCategoryMapper(): CategoryMapper {
         return CategoryMapper()
+    }
+
+    @Provides
+    @Singleton
+    fun provideCatalogItemMapper(): CatalogItemMapper {
+        return CatalogItemMapper()
     }
 
     @Provides

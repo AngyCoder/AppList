@@ -13,11 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.applist.R
 import com.example.applist.domain.model.AppDetails
 import com.example.applist.domain.model.Category
 import com.example.applist.ui.theme.AppListTheme
-import com.example.applist.R
-
 
 // Сборка всех компонентов экрана деталей в один вертикальный список.
 @Composable
@@ -102,7 +101,7 @@ private fun Preview() {
         category = Category.FINANCE,
         ageRating = 18,
         size = 145.8f,
-        iconResId = R.drawable.ic_launcher_foreground,
+        iconUrl = "https://fastly.picsum.photos/id/237/200/200.jpg",
         screenshotResIds = listOf(
             R.drawable.ic_launcher_foreground,
             R.drawable.ic_launcher_foreground

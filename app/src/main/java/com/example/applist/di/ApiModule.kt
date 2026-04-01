@@ -1,6 +1,7 @@
 package com.example.applist.di
 
-import com.example.applist.data.api.AppApi
+import com.example.applist.data.api.CatalogApi
+import com.example.applist.data.api.RetrofitClient
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -11,10 +12,9 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object ApiModule {
 
-// Предоставляем AppApi (эмуляция бэкенда)
     @Provides
     @Singleton
-    fun provideAppApi(): AppApi {
-        return AppApi()
+    fun provideCatalogApi(): CatalogApi {
+        return RetrofitClient.catalogApi
     }
 }
