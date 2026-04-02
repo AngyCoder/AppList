@@ -18,12 +18,12 @@ import com.example.applist.domain.model.AppDetails
 import com.example.applist.domain.model.Category
 import com.example.applist.ui.theme.AppListTheme
 
-// Сборка всех компонентов экрана деталей в один вертикальный список.
 @Composable
 fun AppDetailsContent(
     content: AppDetailsState.Content,
     onBackClick: () -> Unit,
     onShareClick: () -> Unit,
+    onWishlistClick: () -> Unit,
     onInstallClick: () -> Unit,
     onReadMoreClick: () -> Unit,
     onDeveloperClick: () -> Unit,
@@ -35,7 +35,9 @@ fun AppDetailsContent(
     Column(modifier) {
         Toolbar(
             onBackClick = onBackClick,
-            onShareClick = onShareClick
+            onShareClick = onShareClick,
+            onWishlistClick = onWishlistClick,
+            isInWishlist = appDetails.isInWishlist
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -96,17 +98,15 @@ fun AppDetailsContent(
 private fun Preview() {
     val appDetails = AppDetails(
         id = "1",
-        name = "СберБанк Онлайн",
-        developer = "Сбер",
-        category = Category.FINANCE,
-        ageRating = 18,
-        size = 145.8f,
+        name = "QuickNote",
+        developer = "QuickSoft Inc.",
+        category = Category.PRODUCTIVITY,
+        ageRating = 3,
+        size = 8f,
         iconUrl = "https://fastly.picsum.photos/id/237/200/200.jpg",
-        screenshotResIds = listOf(
-            R.drawable.ic_launcher_foreground,
-            R.drawable.ic_launcher_foreground
-        ),
-        description = "Мобильный банк"
+        screenshotResIds = listOf(R.drawable.ic_launcher_foreground),
+        description = "Лёгкое приложение для заметок и напоминаний",
+        isInWishlist = false
     )
     AppListTheme {
         AppDetailsContent(
@@ -117,6 +117,7 @@ private fun Preview() {
             onReadMoreClick = {},
             onBackClick = {},
             onShareClick = {},
+            onWishlistClick = {},
             onInstallClick = {},
             onDeveloperClick = {},
             modifier = Modifier.fillMaxSize()

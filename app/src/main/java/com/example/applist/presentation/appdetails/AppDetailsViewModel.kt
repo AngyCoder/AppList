@@ -1,5 +1,6 @@
 package com.example.applist.presentation.appdetails
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,6 +16,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+private const val TAG = "AppDetailsVM"
 
 @HiltViewModel
 class AppDetailsViewModel @Inject constructor(
@@ -34,26 +37,30 @@ class AppDetailsViewModel @Inject constructor(
         get() = savedStateHandle.get<String>("appId")
 
     init {
-        loadAppDetails()
+        observeAppDetails()
     }
 
-    fun loadAppDetails() {
+    private fun observeAppDetails() {
         val id = appId
+        Log.d(TAG, "observeAppDetails called with id: $id")
+
         if (id == null) {
+            Log.e(TAG, "appId is null!")
             _state.update { AppDetailsState.Error }
             sendEvent(AppDetailsEvent.ShowSnackbar("Ошибка: ID приложения не передан"))
             return
         }
 
         viewModelScope.launch {
-            _state.update { AppDetailsState.Loading }
-
+            Log.d(TAG, "Starting flow collection for id: $id")
             getAppDetailsUseCase(id)
                 .catch { error ->
+                    Log.e(TAG, "Error in flow: ${error.message}", error)
                     _state.update { AppDetailsState.Error }
                     sendEvent(AppDetailsEvent.ShowSnackbar(error.message ?: "Ошибка загрузки"))
                 }
                 .collect { appDetails ->
+                    Log.d(TAG, "Received appDetails: $appDetails")
                     _state.update {
                         AppDetailsState.Content(
                             appDetails = appDetails,
@@ -61,6 +68,14 @@ class AppDetailsViewModel @Inject constructor(
                         )
                     }
                 }
+        }
+    }
+
+    fun toggleWishlist() {
+        val id = appId ?: return
+        viewModelScope.launch {
+            Log.d(TAG, "toggleWishlist called for id: $id")
+            getAppDetailsUseCase.toggleWishlist(id)
         }
     }
 
@@ -87,7 +102,7 @@ class AppDetailsViewModel @Inject constructor(
     }
 
     fun onRetry() {
-        loadAppDetails()
+        observeAppDetails()
     }
 
     private fun sendEvent(event: AppDetailsEvent) {

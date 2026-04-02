@@ -7,7 +7,6 @@ import com.example.applist.domain.repository.AppListRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
-// Реализация репозитория для списка приложений
 @Singleton
 class AppListRepositoryImpl @Inject constructor(
     private val api: CatalogApi,
@@ -15,9 +14,7 @@ class AppListRepositoryImpl @Inject constructor(
 ) : AppListRepository {
 
     override suspend fun getApps(): List<App> {
-        // 1. Запрос к API
         val dtos = api.getCatalog()
-        // 2. Маппинг DTO -> Domain
         return mapper.mapList(dtos)
     }
 }

@@ -2,13 +2,10 @@ package com.example.applist.presentation.appdetails
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.SharedFlow
 
@@ -20,11 +17,6 @@ fun AppDetailsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-
-    // Загружаем данные при изменении appId
-    LaunchedEffect(appId) {
-        viewModel.loadAppDetails()
-    }
 
     HandleEvents(
         events = viewModel.events,
@@ -42,59 +34,25 @@ fun AppDetailsScreen(
                     message = "Загрузка информации о приложении..."
                 )
             }
-
             is AppDetailsState.Error -> {
                 AppDetailsError(
                     onRefreshClick = { viewModel.onRetry() },
                     modifier = Modifier.padding(paddingValues)
                 )
             }
-
             is AppDetailsState.Content -> {
-                Column(
+                AppDetailsContent(
+                    content = currentState,
+                    onBackClick = onBackClick,
+                    onShareClick = { viewModel.onShareClick() },
+                    onWishlistClick = { viewModel.toggleWishlist() },
+                    onInstallClick = { viewModel.onInstallClick() },
+                    onReadMoreClick = { viewModel.toggleDescription() },
+                    onDeveloperClick = { viewModel.onDeveloperClick() },
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Toolbar(
-                        onBackClick = onBackClick,
-                        onShareClick = { viewModel.onShareClick() }
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    AppDetailsHeader(
-                        appDetails = currentState.appDetails,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    InstallButton(
-                        onClick = { viewModel.onInstallClick() },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    ScreenshotsList(
-                        screenshotResIds = currentState.appDetails.screenshotResIds,
-                        contentPadding = PaddingValues(horizontal = 16.dp)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    AppDescription(
-                        description = currentState.appDetails.description,
-                        collapsed = currentState.descriptionCollapsed,
-                        onReadMoreClick = { viewModel.toggleDescription() },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Developer(
-                        name = currentState.appDetails.developer,
-                        onClick = { viewModel.onDeveloperClick() },
-                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp)
-                    )
-                }
+                )
             }
         }
     }

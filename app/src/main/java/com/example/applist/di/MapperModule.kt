@@ -28,10 +28,8 @@ object MapperModule {
 
     @Provides
     @Singleton
-    fun provideAppDetailsMapper(
-        categoryMapper: CategoryMapper  // ← добавляем зависимость
-    ): AppDetailsMapper {
-        return AppDetailsMapper(categoryMapper)
+    fun provideAppDetailsMapper(): AppDetailsMapper {
+        return AppDetailsMapper()
     }
 
     @Provides

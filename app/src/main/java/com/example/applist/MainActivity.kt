@@ -1,6 +1,7 @@
 package com.example.applist
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,6 +20,8 @@ import com.example.applist.ui.navigation.appDetailsRoute
 import com.example.applist.ui.screens.AppListScreen
 import com.example.applist.ui.theme.AppListTheme
 import dagger.hilt.android.AndroidEntryPoint
+
+private const val TAG = "MainActivity"
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -46,20 +49,26 @@ class MainActivity : ComponentActivity() {
                 AppListScreen(
                     viewModel = viewModel,
                     onAppClick = { app ->
+                        Log.d(TAG, "App clicked: ${app.id} - ${app.name}")
                         navController.navigate(appDetailsRoute(app.id))
                     }
                 )
             }
 
             composable(route = APP_DETAILS_ROUTE) { backStackEntry ->
-                val appId = backStackEntry.arguments?.getString("appId") ?: return@composable
-                val viewModel: AppDetailsViewModel = hiltViewModel()
-                // Передаем appId в экран
-                AppDetailsScreen(
-                    viewModel = viewModel,
-                    onBackClick = { navController.popBackStack() },
-                    appId = appId
-                )
+                val appId = backStackEntry.arguments?.getString("appId")
+                Log.d(TAG, "Navigation to details with appId: $appId")
+
+                if (appId != null) {
+                    val viewModel: AppDetailsViewModel = hiltViewModel()
+                    AppDetailsScreen(
+                        viewModel = viewModel,
+                        onBackClick = { navController.popBackStack() },
+                        appId = appId
+                    )
+                } else {
+                    Log.e(TAG, "appId is null in navigation arguments!")
+                }
             }
         }
     }

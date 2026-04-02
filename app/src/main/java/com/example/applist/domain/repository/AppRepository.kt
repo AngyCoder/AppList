@@ -4,5 +4,10 @@ import com.example.applist.domain.model.AppDetails
 import kotlinx.coroutines.flow.Flow
 
 interface AppRepository {
-    suspend fun getAppDetails(appId: String): Flow<AppDetails>
+
+    // Подписка на изменения данных приложения
+    fun observeAppDetails(appId: String): Flow<AppDetails>
+
+    // Переключение статуса вишлиста
+    suspend fun toggleWishlist(appId: String)
 }

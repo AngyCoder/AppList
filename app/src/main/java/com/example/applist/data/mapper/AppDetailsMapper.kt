@@ -1,34 +1,54 @@
 package com.example.applist.data.mapper
 
-import com.example.applist.R
 import com.example.applist.data.dto.AppDetailsDto
 import com.example.applist.domain.model.AppDetails
+import com.example.applist.domain.model.Category
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AppDetailsMapper @Inject constructor(
-    private val categoryMapper: CategoryMapper
-) {
+class AppDetailsMapper @Inject constructor() {
 
-    // Преобразует DTO в доменную модель AppDetails
-    // Недостающие поля заполняются хардкодными данными
     fun map(dto: AppDetailsDto): AppDetails {
         return AppDetails(
             id = dto.id,
             name = dto.name,
             description = dto.description,
-            category = categoryMapper.map(dto.category),
-            // Хардкодные данные для деталей
+            category = mapCategory(dto.category),
             developer = getDeveloperForApp(dto.id),
             ageRating = getAgeRatingForApp(dto.id),
             size = getSizeForApp(dto.id),
             iconUrl = dto.iconUrl,
-            screenshotResIds = getScreenshotsForApp(dto.id)
+            screenshotResIds = getScreenshotsForApp(dto.id),
+            isInWishlist = false
         )
     }
 
-    // Получение разработчика по ID приложения
+    // Маппинг строковой категории из API в enum Category
+    private fun mapCategory(categoryStr: String): Category {
+        return when (categoryStr) {
+            "Производительность" -> Category.PRODUCTIVITY
+            "Здоровье и фитнес" -> Category.HEALTH
+            "Фото и видео" -> Category.PHOTOGRAPHY
+            "Еда и напитки" -> Category.FOOD
+            "Образование" -> Category.EDUCATION
+            "Образ жизни" -> Category.LIFESTYLE
+            "Шопинг" -> Category.SHOPPING
+            "Новости" -> Category.NEWS
+            "Музыка" -> Category.MUSIC
+            "Игры" -> Category.GAME
+            "Финансы" -> Category.FINANCE
+            "Утилиты" -> Category.UTILITIES
+            "Навигация" -> Category.MAPS
+            "Общение" -> Category.SOCIAL
+            "Бизнес" -> Category.BUSINESS
+            "Погода" -> Category.WEATHER
+            "Развлечения" -> Category.ENTERTAINMENT
+            "Книги и справочники" -> Category.BOOKS
+            else -> Category.APP
+        }
+    }
+
     private fun getDeveloperForApp(appId: String): String {
         return when (appId) {
             "fa2e31b8-1234-4cf7-9914-108a170a1b01" -> "QuickNote Team"
@@ -47,7 +67,6 @@ class AppDetailsMapper @Inject constructor(
         }
     }
 
-    // Получение возрастного рейтинга по ID приложения
     private fun getAgeRatingForApp(appId: String): Int {
         return when (appId) {
             "fa2e31b8-1234-4cf7-9914-108a170a1b01" -> 6
@@ -66,7 +85,6 @@ class AppDetailsMapper @Inject constructor(
         }
     }
 
-    // Получение размера приложения в МБ по ID
     private fun getSizeForApp(appId: String): Float {
         return when (appId) {
             "fa2e31b8-1234-4cf7-9914-108a170a1b01" -> 45.2f
@@ -85,14 +103,11 @@ class AppDetailsMapper @Inject constructor(
         }
     }
 
-    // Получение скриншотов по ID приложения
     private fun getScreenshotsForApp(appId: String): List<Int> {
-        // Используем временные заглушки для скриншотов
+        // Временные заглушки для скриншотов
         return when (appId) {
-            "fa2e31b8-1234-4cf7-9914-108a170a1b01" -> listOf(R.drawable.ic_launcher_foreground, R.drawable.ic_launcher_foreground)
-            "82ea6f63-2b2a-43e1-b54c-ec62e6e27229" -> listOf(R.drawable.ic_launcher_foreground, R.drawable.ic_launcher_foreground)
-            "c6f64035-c432-4aad-a550-a1dac2d3b047" -> listOf(R.drawable.ic_launcher_foreground, R.drawable.ic_launcher_foreground, R.drawable.ic_launcher_foreground)
-            else -> listOf(R.drawable.ic_launcher_foreground, R.drawable.ic_launcher_foreground)
+            "fa2e31b8-1234-4cf7-9914-108a170a1b01" -> listOf(android.R.drawable.ic_menu_gallery, android.R.drawable.ic_menu_camera)
+            else -> listOf(android.R.drawable.ic_menu_gallery, android.R.drawable.ic_menu_camera)
         }
     }
 }

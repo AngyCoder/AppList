@@ -8,7 +8,7 @@ import android.content.Context
 
 @Database(
     entities = [AppDetailsEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 @TypeConverters(CategoryConverter::class)
@@ -28,7 +28,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     DATABASE_NAME
-                ).build()
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
                 INSTANCE = instance
                 instance
             }
