@@ -13,15 +13,12 @@ import androidx.navigation.compose.rememberNavController
 import com.example.applist.domain.model.App
 import com.example.applist.presentation.appdetails.AppDetailsScreen
 import com.example.applist.presentation.appdetails.AppDetailsViewModel
-import com.example.applist.presentation.applist.AppListViewModel
 import com.example.applist.ui.navigation.APP_DETAILS_ROUTE
 import com.example.applist.ui.navigation.APP_LIST_ROUTE
 import com.example.applist.ui.navigation.appDetailsRoute
-import com.example.applist.ui.screens.AppListScreen
+import com.example.applist.ui.screens.MainScreen
 import com.example.applist.ui.theme.AppListTheme
 import dagger.hilt.android.AndroidEntryPoint
-
-private const val TAG = "MainActivity"
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -36,6 +33,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // Настройка навигации между экранами.
     @Composable
     fun AppNavigation() {
         val navController = rememberNavController()
@@ -44,20 +42,20 @@ class MainActivity : ComponentActivity() {
             navController = navController,
             startDestination = APP_LIST_ROUTE
         ) {
+            // Главный экран (список приложений с вкладками)
             composable(route = APP_LIST_ROUTE) {
-                val viewModel: AppListViewModel = hiltViewModel()
-                AppListScreen(
-                    viewModel = viewModel,
+                MainScreen(
                     onAppClick = { app ->
-                        Log.d(TAG, "App clicked: ${app.id} - ${app.name}")
+                        Log.d("MainActivity", "App clicked: ${app.id} - ${app.name}")
                         navController.navigate(appDetailsRoute(app.id))
                     }
                 )
             }
 
+            // Экран деталей приложения
             composable(route = APP_DETAILS_ROUTE) { backStackEntry ->
                 val appId = backStackEntry.arguments?.getString("appId")
-                Log.d(TAG, "Navigation to details with appId: $appId")
+                Log.d("MainActivity", "Navigation to details with appId: $appId")
 
                 if (appId != null) {
                     val viewModel: AppDetailsViewModel = hiltViewModel()
@@ -67,7 +65,7 @@ class MainActivity : ComponentActivity() {
                         appId = appId
                     )
                 } else {
-                    Log.e(TAG, "appId is null in navigation arguments!")
+                    Log.e("MainActivity", "appId is null in navigation arguments!")
                 }
             }
         }

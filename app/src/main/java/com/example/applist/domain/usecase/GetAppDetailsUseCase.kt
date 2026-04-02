@@ -6,19 +6,20 @@ import com.example.applist.domain.repository.AppRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
-private const val TAG = "GetAppDetailsUseCase"
-
+// UseCase для получения деталей приложения.
 class GetAppDetailsUseCase @Inject constructor(
     private val repository: AppRepository
 ) {
 
+    // Получить Flow с деталями приложения.
     operator fun invoke(appId: String): Flow<AppDetails> {
-        Log.d(TAG, "invoke called with id: $appId")
+        Log.d("GetAppDetailsUseCase", "invoke called with id: $appId")
         return repository.observeAppDetails(appId)
     }
 
+    // Переключить статус избранного.
     suspend fun toggleWishlist(appId: String) {
-        Log.d(TAG, "toggleWishlist called with id: $appId")
+        Log.d("GetAppDetailsUseCase", "toggleWishlist called with id: $appId")
         repository.toggleWishlist(appId)
     }
 }

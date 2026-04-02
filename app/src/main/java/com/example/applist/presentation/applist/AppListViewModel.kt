@@ -5,17 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.applist.domain.model.App
 import com.example.applist.domain.repository.AppListRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-// ViewModel для экрана списка приложений
 @HiltViewModel
 class AppListViewModel @Inject constructor(
     private val repository: AppListRepository
@@ -24,11 +17,27 @@ class AppListViewModel @Inject constructor(
     private val _state = MutableStateFlow<AppListState>(AppListState.Loading)
     val state: StateFlow<AppListState> = _state.asStateFlow()
 
+    private val _wishlistApps = MutableStateFlow<List<App>>(emptyList())
+    val wishlistApps: StateFlow<List<App>> = _wishlistApps.asStateFlow()
+
     private val _events = MutableSharedFlow<AppListEvent>()
     val events: SharedFlow<AppListEvent> = _events.asSharedFlow()
 
     init {
         loadApps()
+        observeWishlist()
+    }
+
+    private fun observeWishlist() {
+        viewModelScope.launch {
+            repository.observeWishlistApps()
+                .catch { error ->
+                    sendEvent(AppListEvent.ShowSnackbar("Ошибка загрузки вишлиста: ${error.message}"))
+                }
+                .collect { apps ->
+                    _wishlistApps.value = apps
+                }
+        }
     }
 
     fun loadApps() {
@@ -62,8 +71,20 @@ class AppListViewModel @Inject constructor(
         sendEvent(AppListEvent.ShowSnackbar("Добро пожаловать в AppList!"))
     }
 
+    fun onMenuClick() {
+        sendEvent(AppListEvent.ShowSnackbar("Меню в разработке"))
+    }
+
     fun onRetry() {
         loadApps()
+    }
+
+    // Удаление из вишлиста прямо из списка
+    fun removeFromWishlist(app: App) {
+        viewModelScope.launch {
+            repository.toggleWishlistStatus(app.id, false)
+            sendEvent(AppListEvent.ShowSnackbar("Удалено из избранного: ${app.name}"))
+        }
     }
 
     private fun sendEvent(event: AppListEvent) {

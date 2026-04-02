@@ -6,19 +6,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.applist.domain.usecase.GetAppDetailsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private const val TAG = "AppDetailsVM"
-
+// ViewModel для экрана деталей приложения.
 @HiltViewModel
 class AppDetailsViewModel @Inject constructor(
     private val getAppDetailsUseCase: GetAppDetailsUseCase,
@@ -33,6 +25,7 @@ class AppDetailsViewModel @Inject constructor(
 
     private var descriptionCollapsed = true
 
+    //Получаем appId из навигации
     private val appId: String?
         get() = savedStateHandle.get<String>("appId")
 
@@ -40,27 +33,23 @@ class AppDetailsViewModel @Inject constructor(
         observeAppDetails()
     }
 
+    // Подписываемся на Flow с деталями приложения.
     private fun observeAppDetails() {
         val id = appId
-        Log.d(TAG, "observeAppDetails called with id: $id")
-
         if (id == null) {
-            Log.e(TAG, "appId is null!")
             _state.update { AppDetailsState.Error }
             sendEvent(AppDetailsEvent.ShowSnackbar("Ошибка: ID приложения не передан"))
             return
         }
 
         viewModelScope.launch {
-            Log.d(TAG, "Starting flow collection for id: $id")
             getAppDetailsUseCase(id)
                 .catch { error ->
-                    Log.e(TAG, "Error in flow: ${error.message}", error)
+                    Log.e("AppDetailsVM", "Error: ${error.message}", error)
                     _state.update { AppDetailsState.Error }
                     sendEvent(AppDetailsEvent.ShowSnackbar(error.message ?: "Ошибка загрузки"))
                 }
                 .collect { appDetails ->
-                    Log.d(TAG, "Received appDetails: $appDetails")
                     _state.update {
                         AppDetailsState.Content(
                             appDetails = appDetails,
@@ -71,14 +60,16 @@ class AppDetailsViewModel @Inject constructor(
         }
     }
 
+    // Переключение статуса избранного.
     fun toggleWishlist() {
         val id = appId ?: return
         viewModelScope.launch {
-            Log.d(TAG, "toggleWishlist called for id: $id")
             getAppDetailsUseCase.toggleWishlist(id)
+            // После обновления БД, observeAppDetails автоматически получит новые данные
         }
     }
 
+    // Переключение состояния описания
     fun toggleDescription() {
         descriptionCollapsed = !descriptionCollapsed
         val currentState = _state.value
