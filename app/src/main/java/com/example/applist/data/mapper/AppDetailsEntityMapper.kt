@@ -8,7 +8,6 @@ import javax.inject.Singleton
 @Singleton
 class AppDetailsEntityMapper @Inject constructor() {
 
-    // Преобразует доменную модель в Entity для БД
     fun toEntity(domain: AppDetails): AppDetailsEntity {
         return AppDetailsEntity(
             id = domain.id,
@@ -19,12 +18,12 @@ class AppDetailsEntityMapper @Inject constructor() {
             ageRating = domain.ageRating,
             size = domain.size,
             iconUrl = domain.iconUrl,
-            screenshots = null,  // TODO: конвертировать список скриншотов в JSON
-            lastUpdated = System.currentTimeMillis()
+            screenshots = null,
+            lastUpdated = System.currentTimeMillis(),
+            isInWishlist = domain.isInWishlist
         )
     }
 
-    // Преобразует Entity из БД в доменную модель
     fun toDomain(entity: AppDetailsEntity): AppDetails {
         return AppDetails(
             id = entity.id,
@@ -35,7 +34,8 @@ class AppDetailsEntityMapper @Inject constructor() {
             ageRating = entity.ageRating,
             size = entity.size,
             iconUrl = entity.iconUrl,
-            screenshotResIds = emptyList()  // TODO: конвертировать JSON в список
+            screenshotResIds = emptyList(),
+            isInWishlist = entity.isInWishlist
         )
     }
 }

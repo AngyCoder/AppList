@@ -15,6 +15,7 @@ data class AppDetailsEntity(
     val ageRating: Int,
     val size: Float,
     val iconUrl: String,
-    val screenshots: String? = null,  // JSON строка для скриншотов
-    val lastUpdated: Long = System.currentTimeMillis()
+    val screenshots: String? = null,
+    val lastUpdated: Long = System.currentTimeMillis(),
+    val isInWishlist: Boolean = false
 )

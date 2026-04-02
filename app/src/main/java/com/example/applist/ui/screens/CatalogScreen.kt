@@ -3,22 +3,13 @@ package com.example.applist.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.Image
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.applist.R
 import com.example.applist.domain.model.App
 import com.example.applist.presentation.applist.AppListEvent
 import com.example.applist.presentation.applist.AppListState
@@ -26,56 +17,20 @@ import com.example.applist.presentation.applist.AppListViewModel
 import com.example.applist.ui.components.AppListItem
 import kotlinx.coroutines.flow.SharedFlow
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppListScreen(
+fun CatalogScreen(
     viewModel: AppListViewModel,
     onAppClick: (App) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    HandleEvents(
+    HandleCatalogEvents(
         events = viewModel.events,
         snackbarHostState = snackbarHostState
     )
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = { viewModel.onLogoClick() }
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_logo),
-                            contentDescription = "Логотип Applist",
-                            modifier = Modifier.size(32.dp)
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = {}) {
-                        Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "Меню",
-                            tint = Color.White
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF2C71F4)
-                )
-            )
-        },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { paddingValues ->
         when (val currentState = state) {
@@ -117,8 +72,8 @@ fun AppListScreen(
             is AppListState.Content -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = paddingValues,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    contentPadding = PaddingValues(top = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     items(
                         items = currentState.apps,
@@ -141,7 +96,7 @@ fun AppListScreen(
 }
 
 @Composable
-private fun HandleEvents(
+private fun HandleCatalogEvents(
     events: SharedFlow<AppListEvent>,
     snackbarHostState: SnackbarHostState
 ) {

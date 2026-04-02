@@ -19,7 +19,6 @@ import coil.compose.rememberAsyncImagePainter
 import com.example.applist.domain.model.App
 import com.example.applist.ui.theme.AppListTheme
 
-// Компонент одной карточки приложения в списке
 @Composable
 fun AppListItem(
     app: App,
@@ -35,10 +34,11 @@ fun AppListItem(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Иконка из сети с помощью Coil
             Image(
                 painter = rememberAsyncImagePainter(app.iconUrl),
                 contentDescription = "Иконка приложения ${app.name}",
@@ -60,7 +60,8 @@ fun AppListItem(
                     text = app.description,
                     fontSize = 15.sp,
                     lineHeight = 20.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
