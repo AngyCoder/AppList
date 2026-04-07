@@ -6,5 +6,6 @@ data class App(
     val name: String,
     val description: String,
     val category: String,
-    val iconUrl: String
+    val iconUrl: String,
+    val categoryEnum: Category? = null
 )
